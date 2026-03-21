@@ -1,0 +1,99 @@
+name: EAGS CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - "renovate.json"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  java_checks:
+    name: Java Checks (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Checkstyle
+        run: mvn --no-transfer-progress checkstyle:check
+
+      - name: Build & Test
+        run: mvn --no-transfer-progress verify
+
+  docs_structure:
+    name: Docs Structure Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required docs files
+        shell: bash
+        run: |
+          set -euo pipefail
+          required_files=(
+            "CLAUDE.md"
+            "AGENTS.md"
+            "docs/architecture/system-overview.md"
+            "docs/architecture/microservices-topology.md"
+            "docs/architecture/data-architecture.md"
+            "docs/architecture/security-architecture.md"
+            "docs/architecture/observability.md"
+            "docs/domains/asset-registry.md"
+            "docs/domains/governance-review.md"
+            "docs/domains/compliance-engine.md"
+            "docs/domains/lifecycle-mgmt.md"
+            "docs/domains/notification-hub.md"
+            "docs/plans/roadmap.md"
+            "docs/plans/phase-1-mvp.md"
+            "docs/plans/phase-2-scale.md"
+            "docs/plans/migration-plan.md"
+            "docs/specs/api-spec.md"
+            "docs/specs/event-schema.md"
+            "docs/specs/auth-spec.md"
+            "docs/specs/integration-spec.md"
+            "docs/runbooks/local-dev-setup.md"
+            "docs/runbooks/deployment.md"
+            "docs/runbooks/incident-response.md"
+            "docs/runbooks/backup-recovery.md"
+          )
+          for file in "${required_files[@]}"; do
+            if [[ ! -f "$file" ]]; then
+              echo "Missing required docs file: $file"
+              exit 1
+            fi
+          done
+
+  maintainer_references_guard:
+    name: Maintainer References Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Reject legacy Oris keywords
+        shell: bash
+        run: |
+          set -euo pipefail
+          if rg -n -i "oris-runtime|\\bOris\\b|crates\\.io|crates/oris-runtime" "skills/eags-maintainer"; then
+            echo "Legacy Oris-era keywords found in skills/eags-maintainer. Please migrate references to EAGS terminology."
+            exit 1
+          fi

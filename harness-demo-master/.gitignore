@@ -1,0 +1,39 @@
+# Java / Maven build output
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+!.mvn/wrapper/maven-wrapper.properties
+
+# IDE files
+.idea/
+*.iml
+*.iws
+*.ipr
+.eclipse/
+.classpath
+.project
+.settings/
+*.launch
+.vscode/
+*.code-workspace
+
+# Spring Boot DevTools restart file
+.spring-boot-devtools.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Environment overrides (never commit secrets)
+.env
+.env.local

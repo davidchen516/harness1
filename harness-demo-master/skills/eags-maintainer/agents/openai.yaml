@@ -1,0 +1,4 @@
+interface:
+  display_name: "EAGS Maintainer"
+  short_description: "Manage EAGS issue-to-release workflow"
+  default_prompt: "Use $eags-maintainer to take the next EAGS GitHub issue through implementation, Rust validation, crate release, and issue closure."
